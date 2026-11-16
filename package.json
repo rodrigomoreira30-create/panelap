@@ -40,6 +40,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.3.0",
+    "exceljs": "^4.4.0",
     "lucide-react": "^1.16.0",
     "next": "14.2.35",
     "pg": "^8.21.0",
@@ -76,5 +77,10 @@
     "typescript": "^5",
     "vite": "^8.0.0",
     "vitest": "^4.1.7"
+  },
+  "overrides": {
+    "exceljs": {
+      "uuid": "^11.1.1"
+    }
   }
 }

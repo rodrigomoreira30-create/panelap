@@ -15,3 +15,11 @@ export function forbiddenUnlessStaff(user: { role?: string | null }): NextRespon
   if (isStaffRole(user.role)) return null
   return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 }
+
+/** Exportação completa da Agenda (backup .xlsx com dados pessoais e comerciais de todos os
+ *  clientes): restrita a administradores. Ampliar só por decisão explícita. */
+export const AGENDA_EXPORT_ROLES: readonly UserRole[] = ['admin']
+
+export function canExportAgenda(role: string | null | undefined): boolean {
+  return !!role && (AGENDA_EXPORT_ROLES as readonly string[]).includes(role)
+}
