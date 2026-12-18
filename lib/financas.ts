@@ -252,3 +252,53 @@ export function computeEventFinance(finance: EventFinanceData): EventFinanceTota
 
   return { revenueForecast, received, receivable, costTotal, costByCategory, profit, marginPercent, cashProfit }
 }
+
+export type CustomCostList = {
+  items: FinanceItemData[]
+  total: number
+  pendingTotal: number
+  /** Registros sem valor e não pagos que ficam fora da lista (ex.: linhas "Baixista",
+   *  "DJ"... do template antigo, nunca preenchidas) — não são obrigação. */
+  hiddenZeroCount: number
+}
+
+/** Custos do evento que nenhuma seção fixa do Financeiro do evento exibe:
+ *  - categorias fora do template atual e fora de `cache_musico` — p.ex. as categorias
+ *    fixas de instrumento do template antigo (cantor_1…4, baixista, baterista, …,
+ *    removidas em da4cb0e de 14/09/2026, mas ainda presentes em financeiros criados
+ *    antes) e custos `custom`;
+ *  - o 2º item em diante de uma categoria padrão (a seção "Outros custos" mostra só o
+ *    primeiro), exceto Transporte, que já lista todos os carros.
+ *  Não cria nem altera nada: devolve os próprios itens, então somam exatamente o que
+ *  `computeEventFinance` já soma. `items` deve vir na mesma ordem da aba (created_at asc).
+ *  `keepIds`: itens que devem continuar listados mesmo se zerados (ex.: zerados agora). */
+export function listCustomCostItems(
+  items: FinanceItemData[],
+  revenueForecast: number,
+  keepIds: ReadonlySet<string> = new Set(),
+): CustomCostList {
+  const standard = new Set(DEFAULT_FINANCE_ITEMS.map(d => d.category))
+  const firstOfCategory = new Set<string>()
+  const unlisted = items.filter(i => {
+    if (i.category === CACHE_MUSICO_CATEGORY || i.category === TRANSPORTE_CATEGORY) return false
+    if (standard.has(i.category)) {
+      if (firstOfCategory.has(i.category)) return true
+      firstOfCategory.add(i.category)
+      return false
+    }
+    return true
+  })
+
+  const shown: FinanceItemData[] = []
+  let hiddenZeroCount = 0
+  let total = 0
+  let pendingTotal = 0
+  for (const i of unlisted) {
+    const amount = resolveItemAmount(i, revenueForecast)
+    if (amount === 0 && !i.paid && !keepIds.has(i.id)) { hiddenZeroCount++; continue }
+    shown.push(i)
+    total += amount
+    if (!i.paid) pendingTotal += amount
+  }
+  return { items: shown, total: round2(total), pendingTotal: round2(pendingTotal), hiddenZeroCount }
+}

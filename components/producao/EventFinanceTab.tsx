@@ -15,6 +15,7 @@ import {
   CACHE_MUSICO_CATEGORY,
   TRANSPORTE_CATEGORY,
   computeTeamTotal,
+  listCustomCostItems,
   resolveItemAmount,
   type EventFinanceData,
   type EventFinanceTotals,
@@ -107,6 +108,9 @@ function useAutosave() {
 export function EventFinanceTab({ eventoId }: { eventoId: string }) {
   const queryClient = useQueryClient()
   const queryKey = ['event-finance', eventoId]
+  // Custos personalizados já exibidos continuam na lista se forem zerados nesta sessão
+  // (senão a linha sumiria no meio da edição).
+  const shownCustomIds = useRef<Set<string>>(new Set())
   // Marcar/desmarcar pagamento (inclusive carros do Transporte) também muda os
   // "Pagamentos em atraso" do Financeiro Geral: invalida as duas consultas.
   const refreshFinance = () => {
@@ -170,6 +174,8 @@ export function EventFinanceTab({ eventoId }: { eventoId: string }) {
 
   const { data: finance, totals } = data
   const musicianItems = finance.items.filter(i => i.category === CACHE_MUSICO_CATEGORY)
+  const customCosts = listCustomCostItems(finance.items, finance.expected_revenue, shownCustomIds.current)
+  customCosts.items.forEach(i => shownCustomIds.current.add(i.id))
   const otherItems = DEFAULT_FINANCE_ITEMS.map(def => ({
     def,
     item: finance.items.find(i => i.category === def.category),
@@ -331,6 +337,39 @@ export function EventFinanceTab({ eventoId }: { eventoId: string }) {
           })}
         </div>
       </div>
+
+      {customCosts.items.length > 0 && (
+        <div data-testid="custom-costs">
+          <h3 className="text-sm font-semibold text-gray-900 mb-1">Custos personalizados</h3>
+          <p className="text-xs text-gray-400 mb-3">
+            Custos já lançados neste evento que não fazem parte de Equipe / Cachês nem de Outros custos
+            (ex.: cachês do modelo financeiro antigo). Já estão somados nos custos do evento.
+          </p>
+          <div className="space-y-2">
+            {customCosts.items.map(item => (
+              <div key={item.id} className="flex items-center justify-between border rounded-md px-3 py-2 gap-3">
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => patchItem(item.id, { paid: !item.paid })}
+                    title={item.paid ? 'Marcar como não pago' : 'Marcar como pago'}
+                    aria-label={item.paid ? 'Marcar como não pago' : 'Marcar como pago'}
+                  >
+                    {item.paid ? <CheckCircle2 size={16} className="text-green-500" /> : <Circle size={16} className="text-gray-300" />}
+                  </button>
+                  <span className="text-sm text-gray-700">{item.label}</span>
+                </div>
+                <CurrencyInput
+                  value={resolveItemAmount(item, finance.expected_revenue)}
+                  onCommit={v => patchItem(item.id, { amount: v })}
+                />
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-gray-500 mt-2">
+            Total: R$ {fmt(customCosts.total)} · Pendente: R$ {fmt(customCosts.pendingTotal)}
+          </p>
+        </div>
+      )}
 
       <div className="border-t pt-4 flex flex-wrap gap-6 justify-between text-sm">
         <div>

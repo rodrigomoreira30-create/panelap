@@ -70,7 +70,9 @@ const CATEGORY_LABELS: Record<string, string> = {
 }
 
 export function overdueCategoryLabel(category: string): string {
-  return CATEGORY_LABELS[category] ?? 'Outros custos'
+  // Fora do template atual (ex.: cantor_1, baterista… do modelo antigo): é exibido na
+  // seção "Custos personalizados" do evento, então usa o mesmo nome.
+  return CATEGORY_LABELS[category] ?? 'Custo personalizado'
 }
 
 /** Quem recebe: o nome do músico no cachê ("Bateria — André" → "André"); o rótulo

@@ -147,3 +147,12 @@ describe('summarizeOverdue', () => {
     expect(summarizeOverdue([])).toEqual({ total: 0, count: 0, cancelledTotal: 0, cancelledCount: 0 })
   })
 })
+
+describe('categorias do modelo antigo (cantor_1, baterista…)', () => {
+  it('entram no indicador como "Custo personalizado", com o nome original como responsável', () => {
+    const f = finance({ items: [item({ id: 'c1', category: 'cantor_1', label: 'Cantor 1', amount: 800, paid: true }), item({ id: 'c2', category: 'cantor_2', label: 'Cantor 2', amount: 700 })] })
+    const entries = computeOverdueEntries([f], TODAY)
+    expect(entries).toHaveLength(1)
+    expect(entries[0]).toMatchObject({ categoryLabel: 'Custo personalizado', payee: 'Cantor 2', pending: 700 })
+  })
+})
