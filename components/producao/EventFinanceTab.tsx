@@ -6,6 +6,7 @@ import { CheckCircle2, Circle } from 'lucide-react'
 import { Textarea } from '@/components/ui/textarea'
 import { EventPaymentsSection } from './EventPaymentsSection'
 import { EventTransportCosts } from './EventTransportCosts'
+import { OVERDUE_QUERY_KEY } from '@/lib/financas-overdue'
 import {
   fmt,
   parseBR,
@@ -106,6 +107,12 @@ function useAutosave() {
 export function EventFinanceTab({ eventoId }: { eventoId: string }) {
   const queryClient = useQueryClient()
   const queryKey = ['event-finance', eventoId]
+  // Marcar/desmarcar pagamento (inclusive carros do Transporte) também muda os
+  // "Pagamentos em atraso" do Financeiro Geral: invalida as duas consultas.
+  const refreshFinance = () => {
+    queryClient.invalidateQueries({ queryKey })
+    queryClient.invalidateQueries({ queryKey: OVERDUE_QUERY_KEY })
+  }
   const { status, trigger } = useAutosave()
 
   const { data, isLoading, isError, refetch } = useQuery({
@@ -122,7 +129,7 @@ export function EventFinanceTab({ eventoId }: { eventoId: string }) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(patch),
         })
-        if (res.ok) queryClient.invalidateQueries({ queryKey })
+        if (res.ok) refreshFinance()
         return res.ok
       } catch {
         return false
@@ -140,7 +147,7 @@ export function EventFinanceTab({ eventoId }: { eventoId: string }) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(patch),
         })
-        if (res.ok) queryClient.invalidateQueries({ queryKey })
+        if (res.ok) refreshFinance()
         return res.ok
       } catch {
         return false
@@ -221,7 +228,7 @@ export function EventFinanceTab({ eventoId }: { eventoId: string }) {
       <EventPaymentsSection
         financeId={finance.id}
         payments={finance.payments}
-        onChange={() => queryClient.invalidateQueries({ queryKey })}
+        onChange={() => refreshFinance()}
       />
 
       <div>
@@ -275,7 +282,7 @@ export function EventFinanceTab({ eventoId }: { eventoId: string }) {
                   items={finance.items}
                   revenueForecast={finance.expected_revenue}
                   onPatchItem={patchItem}
-                  onChange={() => queryClient.invalidateQueries({ queryKey })}
+                  onChange={() => refreshFinance()}
                 />
               )
             }

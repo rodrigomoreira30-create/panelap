@@ -1,8 +1,11 @@
 'use client'
 
+import type { ReactNode } from 'react'
 import { calcTotals, fmt, type EventFinanceData } from '@/lib/financas'
 
-export function SummaryCards({ finances }: { finances: EventFinanceData[] }) {
+/** `extra`: card adicional ao fim da linha (ex.: "Pagamentos em atraso", que considera
+ *  todos os períodos e não entra em nenhum dos totais do mês acima). */
+export function SummaryCards({ finances, extra }: { finances: EventFinanceData[]; extra?: ReactNode }) {
   const { totalRevenue, totalReceived, totalToReceive, totalCosts, totalProfit, margin } =
     calcTotals(finances)
 
@@ -21,13 +24,14 @@ export function SummaryCards({ finances }: { finances: EventFinanceData[] }) {
   ]
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+    <div className={`grid grid-cols-2 sm:grid-cols-3 gap-3 ${extra ? 'lg:grid-cols-6' : 'lg:grid-cols-5'}`}>
       {cards.map(card => (
         <div key={card.label} className={`rounded-lg border p-4 ${card.bg} ${card.border}`}>
           <p className="text-xs text-gray-500 mb-1">{card.label}</p>
           <p className={`text-sm font-bold leading-snug ${card.color}`}>{card.value}</p>
         </div>
       ))}
+      {extra}
     </div>
   )
 }

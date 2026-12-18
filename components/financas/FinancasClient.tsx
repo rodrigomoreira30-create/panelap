@@ -5,6 +5,7 @@ import { MonthSelector } from './MonthSelector'
 import { SummaryCards } from './SummaryCards'
 import { FinanceTable } from './FinanceTable'
 import { AddShowModal } from './AddShowModal'
+import { OverdueCard } from './OverdueCard'
 import type { EventFinanceData } from '@/lib/financas'
 
 interface AvailableEvent {
@@ -22,7 +23,7 @@ interface FinancasClientProps {
 }
 
 export function FinancasClient({
-  bandSlug: _bandSlug,
+  bandSlug,
   initialFinances,
   initialAvailableEvents,
   initialMonth,
@@ -99,7 +100,7 @@ export function FinancasClient({
         </div>
       </div>
 
-      <SummaryCards finances={finances} />
+      <SummaryCards finances={finances} extra={<OverdueCard bandSlug={bandSlug} />} />
 
       {loading ? (
         <div className="flex items-center justify-center h-48 text-gray-400 text-sm animate-pulse">

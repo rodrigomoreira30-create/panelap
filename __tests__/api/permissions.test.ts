@@ -78,6 +78,7 @@ type Call = [string, () => Promise<Response>]
 const PROTECTED: Call[] = [
   // Finanças
   ['GET /api/financas', async () => (await import('@/app/api/financas/route')).GET(req('/api/financas'))],
+  ['GET /api/financas/atrasados', async () => (await import('@/app/api/financas/atrasados/route')).GET()],
   ['POST /api/financas', async () => (await import('@/app/api/financas/route')).POST(req('/api/financas', 'POST', { event_id: 'e1' }))],
   ['PATCH /api/financas/[id]', async () => (await import('@/app/api/financas/[id]/route')).PATCH(req('/x', 'PATCH', {}), p({ id: 'f1' }))],
   ['DELETE /api/financas/[id]', async () => (await import('@/app/api/financas/[id]/route')).DELETE(req('/x', 'DELETE'), p({ id: 'f1' }))],
