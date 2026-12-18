@@ -108,7 +108,7 @@ export function OverdueDetailClient({ bandSlug }: { bandSlug: string }) {
                 <p className="text-xs text-gray-500 mb-1">De eventos cancelados</p>
                 <p className="text-lg font-bold text-gray-900 tabular-nums">R$ {fmt(data.summary.cancelledTotal)}</p>
                 <p className="text-[11px] text-gray-500">
-                  {data.summary.cancelledCount} pendente(s). Para dispensar uma despesa, zere o valor no financeiro do evento.
+                  {data.summary.cancelledCount} pendente(s). O cancelamento não altera despesas: para dispensar, zere o valor no financeiro do evento ou retire o músico da Formação.
                 </p>
               </div>
             )}
@@ -155,7 +155,7 @@ export function OverdueDetailClient({ bandSlug }: { bandSlug: string }) {
               {entries.length === 0 ? 'Nenhuma despesa vencida em aberto. 🎉' : 'Nenhum pagamento corresponde aos filtros.'}
             </div>
           ) : (
-            <div className="border rounded-lg bg-white overflow-x-auto">
+            <div className="relative border rounded-lg bg-white overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="bg-gray-50 text-xs text-gray-500">
                   <tr>

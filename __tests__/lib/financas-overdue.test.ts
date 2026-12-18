@@ -108,6 +108,25 @@ describe('computeOverdueEntries — regra de atraso', () => {
     expect(summarizeOverdue(entries)).toMatchObject({ total: 400, count: 1, cancelledTotal: 400, cancelledCount: 1 })
   })
 
+  it('Cancelados — zerar manualmente uma despesa a retira do total', () => {
+    const antes = finance({ cancelled: true, items: [item({ id: 'm', category: 'custom', label: 'Multa', amount: 400 }), cache600(false)] })
+    expect(summarizeOverdue(computeOverdueEntries([antes], TODAY)).total).toBe(1000)
+    const zerada = finance({ cancelled: true, items: [item({ id: 'm', category: 'custom', label: 'Multa', amount: 0 }), cache600(false)] })
+    expect(summarizeOverdue(computeOverdueEntries([zerada], TODAY))).toMatchObject({ total: 600, count: 1, cancelledTotal: 600 })
+  })
+
+  it('Cancelados — marcar como paga tira do indicador, mas o item continua no evento', () => {
+    const f = finance({ cancelled: true, items: [cache600(true)] })
+    expect(computeOverdueEntries([f], TODAY)).toEqual([])
+    expect(f.items).toHaveLength(1)
+    expect(f.items[0]).toMatchObject({ paid: true, amount: 600 })
+  })
+
+  it('Cancelados — mesma regra de data: cancelado com data futura não está em atraso', () => {
+    const f = finance({ cancelled: true, event_date: '2027-01-10T00:00:00.000Z', items: [cache600(false)] })
+    expect(computeOverdueEntries([f], TODAY)).toEqual([])
+  })
+
   it('ordena das despesas mais antigas para as mais recentes', () => {
     const recente = finance({ id: 'r', event_date: '2026-12-01T00:00:00.000Z', items: [item({ id: 'r1', finance_id: 'r', amount: 10 })] })
     const antiga = finance({ id: 'a', event_date: '2026-09-01T00:00:00.000Z', items: [item({ id: 'a1', finance_id: 'a', amount: 10 })] })
