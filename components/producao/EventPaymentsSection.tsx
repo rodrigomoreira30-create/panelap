@@ -43,10 +43,12 @@ function toForm(p: EventPaymentData): FormState {
 interface EventPaymentsSectionProps {
   financeId: string
   payments: EventPaymentData[]
+  /** Recebido antes do controle por lançamentos (sem data) — somado aos lançamentos. */
+  legacyReceived?: number
   onChange: () => void
 }
 
-export function EventPaymentsSection({ financeId, payments, onChange }: EventPaymentsSectionProps) {
+export function EventPaymentsSection({ financeId, payments, legacyReceived = 0, onChange }: EventPaymentsSectionProps) {
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<EventPaymentData | null>(null)
   const [form, setForm] = useState<FormState>(emptyForm())
@@ -122,8 +124,20 @@ export function EventPaymentsSection({ financeId, payments, onChange }: EventPay
     <div>
       <h3 className="text-sm font-semibold text-gray-900 mb-3">Recebimentos</h3>
 
+      {legacyReceived > 0 && (
+        <div
+          data-testid="legacy-received"
+          className="flex flex-wrap items-center gap-x-4 gap-y-1 border border-dashed rounded-md px-3 py-2 text-sm mb-2 bg-gray-50"
+          title="Valor registrado antes do controle por lançamentos. Não tem data e é somado aos recebimentos abaixo."
+        >
+          <span className="text-gray-500 shrink-0 w-20">Sem data</span>
+          <span className="font-medium text-gray-900 shrink-0">R$ {fmt(legacyReceived)}</span>
+          <span className="text-gray-500">Recebido antes do controle por lançamentos</span>
+        </div>
+      )}
+
       {payments.length === 0 ? (
-        <p className="text-sm text-gray-400 mb-3">Nenhum recebimento registrado.</p>
+        legacyReceived > 0 ? null : <p className="text-sm text-gray-400 mb-3">Nenhum recebimento registrado.</p>
       ) : (
         <div className="space-y-2 mb-3">
           {payments.map(p => (

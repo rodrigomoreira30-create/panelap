@@ -22,7 +22,7 @@ function finance(overrides: Partial<EventFinanceData> = {}): EventFinanceData {
   return {
     id: 'f1', event_id: 'e1', name: 'Show', client: null, product: null,
     event_date: utc(2026, 0, 10).toISOString(),
-    expected_revenue: 10000, received_amount: 0, notes: null,
+    expected_revenue: 10000, received_amount: 0, legacy_received: 0, notes: null,
     items: [], payments: [],
     ...overrides,
   }
@@ -178,7 +178,7 @@ describe('summarizeEventFinances', () => {
 
   it('bate exatamente com calcTotals do Financeiro Geral', () => {
     const list = [
-      finance({ id: 'a', expected_revenue: 8000, items: [item('cache_musico', 1000)], received_amount: 2000 }),
+      finance({ id: 'a', expected_revenue: 8000, items: [item('cache_musico', 1000)], received_amount: 2000, legacy_received: 2000 }),
       finance({ id: 'b', expected_revenue: 12000, items: [item('equipe_som', 3000)], payments: [payment(new Date(), 6000)] }),
     ]
     const s = summarizeEventFinances(list)
@@ -202,16 +202,16 @@ describe('summarizeEventFinances', () => {
   })
 
   it('percentual recebido = recebido ÷ receita prevista; nulo sem receita', () => {
-    const s = summarizeEventFinances([finance({ expected_revenue: 8000, received_amount: 2000 })])
+    const s = summarizeEventFinances([finance({ expected_revenue: 8000, received_amount: 2000, legacy_received: 2000 })])
     expect(s.percentualRecebido).toBe(25)
     expect(summarizeEventFinances([]).percentualRecebido).toBeNull()
     expect(summarizeEventFinances([finance({ expected_revenue: 0 })]).percentualRecebido).toBeNull()
   })
 
   it('período de dois meses = soma exata dos dois meses no Financeiro Geral', () => {
-    const out = finance({ id: 'o1', expected_revenue: 50000, received_amount: 30000, items: [item('cache_musico', 20000)] })
+    const out = finance({ id: 'o1', expected_revenue: 50000, received_amount: 30000, legacy_received: 30000, items: [item('cache_musico', 20000)] })
     const out2 = finance({ id: 'o2', expected_revenue: 60915, payments: [payment(utc(2026, 5, 1), 39495)], items: [item('equipe_som', 52900)] })
-    const nov = finance({ id: 'n1', expected_revenue: 89050, received_amount: 21715, items: [item('outros', 64400)] })
+    const nov = finance({ id: 'n1', expected_revenue: 89050, received_amount: 21715, legacy_received: 21715, items: [item('outros', 64400)] })
     const october = calcTotals([out, out2])
     const november = calcTotals([nov])
     const both = summarizeEventFinances([out, out2, nov])

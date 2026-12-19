@@ -20,7 +20,7 @@ function item(overrides: Partial<FinanceItemData> = {}): FinanceItemData {
 function finance(overrides: Partial<OverdueFinance> = {}): OverdueFinance {
   return {
     id: 'fin-1', event_id: 'ev-1', name: 'Casamento Ana', client: null, product: null,
-    event_date: '2026-11-20T00:00:00.000Z', expected_revenue: 10000, received_amount: 0,
+    event_date: '2026-11-20T00:00:00.000Z', expected_revenue: 10000, received_amount: 0, legacy_received: 0,
     notes: null, items: [], payments: [], cancelled: false,
     ...overrides,
   }

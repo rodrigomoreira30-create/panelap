@@ -234,6 +234,7 @@ export function EventFinanceTab({ eventoId }: { eventoId: string }) {
       <EventPaymentsSection
         financeId={finance.id}
         payments={finance.payments}
+        legacyReceived={finance.legacy_received}
         onChange={() => refreshFinance()}
       />
 

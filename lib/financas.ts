@@ -35,7 +35,10 @@ export type EventFinanceData = {
   product: string | null
   event_date: string
   expected_revenue: number
+  /** Histórico (campo antigo). Não entra em nenhum cálculo — ver `legacy_received`. */
   received_amount: number
+  /** Recebido antes do controle por lançamentos, sem data; somado aos lançamentos. */
+  legacy_received: number
   notes: string | null
   items: FinanceItemData[]
   payments: EventPaymentData[]
@@ -76,6 +79,7 @@ export function serializeFinance(f: any): EventFinanceData {
     event_date:       f.event_date instanceof Date ? f.event_date.toISOString() : f.event_date,
     expected_revenue: parseFloat(f.expected_revenue.toString()),
     received_amount:  parseFloat(f.received_amount.toString()),
+    legacy_received:  parseFloat((f.legacy_received ?? 0).toString()),
     notes:            f.notes ?? null,
     items: (f.items ?? []).map((i: any) => ({
       id:                 i.id,
@@ -121,19 +125,23 @@ export function parseBR(raw: string): number {
  * dados já serializados (EventFinanceData) quanto resultados de `select` parciais. */
 type DecimalLike = number | { toString(): string }
 
-/** Valor recebido "vivo" de um evento: se já existe pelo menos um recebimento
- * registrado no histórico (EventPayment), a soma deles é a fonte da verdade.
- * Caso contrário, preserva o valor legado gravado manualmente em `received_amount`
- * (compatibilidade com eventos antigos, sem risco de duplicar receita).
+/** Valor recebido de um evento = recebido antes do controle por lançamentos
+ * (`legacy_received`, sem data) + soma dos recebimentos registrados (EventPayment).
+ *
+ * `legacy_received` foi preenchido uma única vez pela migração
+ * 20261219150000_add_legacy_received, só nos eventos que tinham valor no campo antigo
+ * `received_amount` e nenhum lançamento — o mesmo valor que era exibido. Eventos que já
+ * tinham lançamentos (ex.: Antonio) ficaram com 0, porque o campo antigo já estava
+ * contemplado nos lançamentos. Assim, um novo lançamento SOMA ao histórico em vez de
+ * substituí-lo. O campo antigo `received_amount` não é mais lido.
  *
  * Única fonte de verdade para "valor recebido" no sistema — reutilizada pelo
  * Financeiro do evento, pelo Financeiro Geral e pelo Dashboard. */
 export function computeReceivedAmount(finance: {
-  received_amount: DecimalLike
+  legacy_received: DecimalLike
   payments: { amount: DecimalLike }[]
 }): number {
-  if (finance.payments.length === 0) return Number(finance.received_amount)
-  return round2(finance.payments.reduce((s, p) => s + Number(p.amount), 0))
+  return round2(Number(finance.legacy_received) + finance.payments.reduce((s, p) => s + Number(p.amount), 0))
 }
 
 /** Totais agregados de uma lista de eventos (Financeiro Geral, Dashboard), somando

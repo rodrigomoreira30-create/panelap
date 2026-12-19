@@ -69,7 +69,7 @@ describe('listCustomCostItems — custos que nenhuma outra seção do evento exi
     const items = legacyTemplate()
     const f: EventFinanceData = {
       id: 'f1', event_id: 'e1', name: 'Raquel e Christian', client: null, product: null,
-      event_date: '2026-07-04T00:00:00.000Z', expected_revenue: 42000, received_amount: 10000,
+      event_date: '2026-07-04T00:00:00.000Z', expected_revenue: 42000, received_amount: 10000, legacy_received: 10000,
       notes: null, items, payments: [],
     }
     const before = computeEventFinance(f)

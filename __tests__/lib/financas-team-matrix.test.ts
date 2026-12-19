@@ -28,7 +28,7 @@ function finance(id: string, name: string, items: ReturnType<typeof item>[]): Ev
   return {
     id, event_id: `event-${id}`, name, client: null, product: null,
     event_date: '2026-10-01T00:00:00.000Z',
-    expected_revenue: 10000, received_amount: 0, notes: null,
+    expected_revenue: 10000, received_amount: 0, legacy_received: 0, notes: null,
     items, payments: [],
   }
 }

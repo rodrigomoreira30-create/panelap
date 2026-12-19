@@ -14,7 +14,7 @@ function item(o: Partial<FinanceItemData>): FinanceItemData {
 function setup(items: FinanceItemData[]) {
   const db: EventFinanceData = {
     id: 'fin-1', event_id: 'ev-1', name: 'Raquel e Christian', client: null, product: null,
-    event_date: '2026-07-04T00:00:00.000Z', expected_revenue: 42000, received_amount: 10000, notes: null,
+    event_date: '2026-07-04T00:00:00.000Z', expected_revenue: 42000, received_amount: 10000, legacy_received: 10000, notes: null,
     items, payments: [],
   }
   const patches: { url: string; body: any }[] = []

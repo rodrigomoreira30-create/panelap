@@ -16,7 +16,7 @@ function finance(overrides: Partial<EventFinanceData> = {}): EventFinanceData {
     product: null,
     event_date: '2026-09-26T00:00:00.000Z',
     expected_revenue: 18800,
-    received_amount: 15000,
+    received_amount: 15000, legacy_received: 0,
     notes: null,
     items: [],
     payments: [],

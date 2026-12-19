@@ -329,7 +329,12 @@ model EventFinance {
   product          String?
   event_date       DateTime
   expected_revenue Decimal  @default(0)
+  /// Histórico: valor recebido gravado antes do controle por lançamentos. Não é mais lido
+  /// nos cálculos (preservado só como registro) — ver legacy_received.
   received_amount  Decimal  @default(0)
+  /// Recebido antes do controle por lançamentos (EventPayment), sem data. O valor recebido
+  /// do evento é legacy_received + soma dos EventPayment (lib/financas.ts).
+  legacy_received  Decimal  @default(0)
   notes            String?
   created_at       DateTime @default(now())
   updated_at       DateTime @updatedAt

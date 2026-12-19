@@ -21,6 +21,15 @@ export async function PATCH(
     return NextResponse.json({ error: 'Not found' }, { status: 404 })
   }
 
+  // O valor recebido vem dos lançamentos (EventPayment) + histórico (legacy_received);
+  // nenhum dos dois campos é editável por aqui.
+  if (body.received_amount !== undefined || body.legacy_received !== undefined) {
+    return NextResponse.json(
+      { error: 'O valor recebido não é editável: registre um recebimento na seção Recebimentos.' },
+      { status: 422 },
+    )
+  }
+
   const updated = await prisma.eventFinance.update({
     where: { id },
     data: {
@@ -29,7 +38,6 @@ export async function PATCH(
       product:          body.product          !== undefined ? body.product          : undefined,
       event_date:       body.event_date ? new Date(body.event_date) : undefined,
       expected_revenue: body.expected_revenue !== undefined ? body.expected_revenue : undefined,
-      received_amount:  body.received_amount  !== undefined ? body.received_amount  : undefined,
       notes:            body.notes            !== undefined ? body.notes            : undefined,
     },
     include: {

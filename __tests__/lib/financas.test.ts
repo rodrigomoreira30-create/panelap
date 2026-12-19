@@ -47,7 +47,7 @@ function finance(overrides: Partial<EventFinanceData> = {}): EventFinanceData {
     product: null,
     event_date: '2026-09-14T00:00:00.000Z',
     expected_revenue: 0,
-    received_amount: 0,
+    received_amount: 0, legacy_received: 0,
     notes: null,
     items: [],
     payments: [],
@@ -100,7 +100,7 @@ describe('computeEventFinance', () => {
   })
 
   it('recebido acima do previsto deixa "a receber" negativo, sem travar', () => {
-    const f = finance({ expected_revenue: 1000, received_amount: 1200 })
+    const f = finance({ expected_revenue: 1000, received_amount: 1200, legacy_received: 1200 })
     const totals = computeEventFinance(f)
     expect(totals.receivable).toBe(-200)
   })
@@ -109,6 +109,7 @@ describe('computeEventFinance', () => {
     const f = finance({
       expected_revenue: 1000,
       received_amount: 1000,
+      legacy_received: 1000,
       items: [
         item({ id: 'a', amount: 100, paid: true }),
         item({ id: 'b', amount: 300, paid: false }),
@@ -144,8 +145,8 @@ describe('computeEventFinance', () => {
 })
 
 describe('computeReceivedAmount', () => {
-  it('evento antigo sem recebimentos: preserva o valor histórico de received_amount', () => {
-    const f = finance({ received_amount: 4200, payments: [] })
+  it('evento antigo sem recebimentos: o recebido é o histórico (legacy_received)', () => {
+    const f = finance({ received_amount: 4200, legacy_received: 4200, payments: [] })
     expect(computeReceivedAmount(f)).toBe(4200)
   })
 
@@ -176,7 +177,7 @@ describe('computeReceivedAmount', () => {
 
 describe('inconsistência Evento x Finanças geral — regressão do caso "Antonio"', () => {
   it('Cenário A — evento antigo sem EventPayment: usa received_amount legado', () => {
-    const f = finance({ expected_revenue: 10000, received_amount: 5000, payments: [] })
+    const f = finance({ expected_revenue: 10000, received_amount: 5000, legacy_received: 5000, payments: [] })
     const totals = computeEventFinance(f)
     expect(totals.received).toBe(5000)
     expect(totals.receivable).toBe(5000)
@@ -195,7 +196,7 @@ describe('inconsistência Evento x Finanças geral — regressão do caso "Anton
 
   it('Cenário C — calcTotals soma corretamente o "Recebido" de vários eventos do mês (misturando legado e EventPayment)', () => {
     const eventoAntigo = finance({
-      id: 'f-antigo', expected_revenue: 10000, received_amount: 5000, payments: [],
+      id: 'f-antigo', expected_revenue: 10000, received_amount: 5000, legacy_received: 5000, payments: [],
     })
     const eventoAntonio = finance({
       id: 'f-antonio', expected_revenue: 18800, received_amount: 15000,
@@ -268,7 +269,7 @@ describe('validação cruzada Financeiro do evento ↔ Financeiro Geral (padroni
   })
 
   it('Cenário 4 — evento antigo usando received_amount legado continua correto no evento e no Financeiro Geral', () => {
-    const f = finance({ expected_revenue: 10000, received_amount: 4200, payments: [] })
+    const f = finance({ expected_revenue: 10000, received_amount: 4200, legacy_received: 4200, payments: [] })
     const evento = computeEventFinance(f)
     const geral = calcTotals([f])
     expect(evento.received).toBe(4200)
@@ -277,7 +278,7 @@ describe('validação cruzada Financeiro do evento ↔ Financeiro Geral (padroni
 
   it('Cenário 5 — vários eventos no mês: cards do Financeiro Geral somam exatamente os valores computados de cada evento', () => {
     const eventoA = finance({
-      id: 'a', expected_revenue: 10000, received_amount: 5000, payments: [],
+      id: 'a', expected_revenue: 10000, received_amount: 5000, legacy_received: 5000, payments: [],
       items: [item({ id: 'ia', category: 'outros', amount: 1000 })],
     })
     const eventoB = finance({
@@ -366,7 +367,7 @@ describe('summarizeCategory — detalhamento de Transporte', () => {
 
   it('marcar transporte como pago muda o saldo em caixa, mas não custos previstos nem recebimentos', () => {
     const base = finance({
-      expected_revenue: 5000, received_amount: 2000,
+      expected_revenue: 5000, received_amount: 2000, legacy_received: 2000,
       items: [item({ id: 'a', category: 'transporte', amount: 300 }), item({ id: 'b', category: 'transporte', amount: 350 })],
     })
     const pago = { ...base, items: base.items.map(i => i.id === 'a' ? { ...i, paid: true } : i) }

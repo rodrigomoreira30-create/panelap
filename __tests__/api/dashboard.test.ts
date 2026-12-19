@@ -34,7 +34,7 @@ async function periodFinanceCalls() {
 function financeRow(overrides: Record<string, unknown> = {}) {
   return {
     id: 'f1', event_id: 'e1', name: 'Show', client: null, product: null,
-    event_date: new Date('2026-03-10T00:00:00Z'), expected_revenue: 10000, received_amount: 0, notes: null,
+    event_date: new Date('2026-03-10T00:00:00Z'), expected_revenue: 10000, received_amount: 0, legacy_received: 0, notes: null,
     items: [], payments: [], event: { cancelled_at: null },
     ...overrides,
   }
@@ -58,7 +58,7 @@ describe('GET /api/dashboard', () => {
     vi.mocked(prisma.eventFinance.findMany).mockResolvedValue([])
     vi.mocked(prisma.eventPayment.findMany).mockResolvedValue([])
     vi.mocked(prisma.eventFinance.aggregate).mockResolvedValue({
-      _count: { _all: 0 }, _sum: { received_amount: null },
+      _count: { _all: 0 }, _sum: { legacy_received: null },
     } as any)
   })
 
@@ -135,11 +135,16 @@ describe('GET /api/dashboard', () => {
       { finance_id: 'b', payment_date: new Date('2026-07-01T00:00:00Z'), amount: 2500 },
     ] as any)
     vi.mocked(prisma.eventFinance.aggregate).mockResolvedValue({
-      _count: { _all: 2 }, _sum: { received_amount: 4200 },
+      _count: { _all: 2 }, _sum: { legacy_received: 4200 },
     } as any)
 
     const res = await GET(req('from=2026-01-01&to=2026-12-31&criterio=recebimento'))
     const json = await res.json()
+    // Sem data = recebido antes do controle por lançamentos (legacy_received), da banda.
+    expect(vi.mocked(prisma.eventFinance.aggregate).mock.calls[0][0]).toMatchObject({
+      where: { band_id: 'band-1', legacy_received: { gt: 0 } },
+      _sum: { legacy_received: true },
+    })
     const where = vi.mocked(prisma.eventPayment.findMany).mock.calls[0][0]!.where as any
     expect(where.payment_date.gte.toISOString()).toBe('2026-01-01T00:00:00.000Z')
     expect(where.finance.band_id).toBe('band-1')
@@ -171,11 +176,11 @@ describe('GET /api/dashboard', () => {
   it('01/10 a 30/11: inclui eventos do primeiro e do último dia e soma outubro + novembro', async () => {
     const { prisma } = await import('@/lib/prisma')
     const rows = [
-      financeRow({ id: 'o1', event_date: new Date('2026-10-01T00:00:00Z'), expected_revenue: 60000, received_amount: 40000,
+      financeRow({ id: 'o1', event_date: new Date('2026-10-01T00:00:00Z'), expected_revenue: 60000, received_amount: 40000, legacy_received: 40000,
         items: [{ id: 'i1', finance_id: 'o1', category: 'cache_musico', label: 'Baixo', amount: 30000, paid: false, notes: null, percent_of_revenue: null, is_overridden: false, event_musician_id: null }] }),
-      financeRow({ id: 'o2', event_date: new Date('2026-10-31T00:00:00Z'), expected_revenue: 50915, received_amount: 29495,
+      financeRow({ id: 'o2', event_date: new Date('2026-10-31T00:00:00Z'), expected_revenue: 50915, received_amount: 29495, legacy_received: 29495,
         items: [{ id: 'i2', finance_id: 'o2', category: 'equipe_som', label: 'Som', amount: 42900, paid: false, notes: null, percent_of_revenue: null, is_overridden: false, event_musician_id: null }] }),
-      financeRow({ id: 'n1', event_date: new Date('2026-11-30T00:00:00Z'), expected_revenue: 89050, received_amount: 21715,
+      financeRow({ id: 'n1', event_date: new Date('2026-11-30T00:00:00Z'), expected_revenue: 89050, received_amount: 21715, legacy_received: 21715,
         items: [{ id: 'i3', finance_id: 'n1', category: 'outros', label: 'Outros', amount: 64400, paid: false, notes: null, percent_of_revenue: null, is_overridden: false, event_musician_id: null }] }),
     ]
     vi.mocked(prisma.eventFinance.findMany).mockImplementation((async (args: any) => {

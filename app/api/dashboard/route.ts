@@ -153,12 +153,12 @@ export async function GET(request: Request) {
       buckets,
       granularity,
     )
-    // Valores legados (received_amount sem nenhum EventPayment) não têm data — ficam
-    // fora deste critério e são apenas informados, sem estimar uma data.
+    // Recebido antes do controle por lançamentos (legacy_received) não tem data — fica
+    // fora deste critério e é apenas informado, sem estimar uma data.
     const legacy = await prisma.eventFinance.aggregate({
-      where: { band_id: bandId, payments: { none: {} }, received_amount: { gt: 0 } },
+      where: { band_id: bandId, legacy_received: { gt: 0 } },
       _count: { _all: true },
-      _sum: { received_amount: true },
+      _sum: { legacy_received: true },
     })
     finance = {
       criterion,
@@ -167,7 +167,7 @@ export async function GET(request: Request) {
       eventos: summary.eventos,
       semData: {
         count: legacy._count._all,
-        valor: Number(legacy._sum.received_amount ?? 0),
+        valor: Number(legacy._sum.legacy_received ?? 0),
       },
     }
     financeEvolution = summary.evolution
